@@ -1,6 +1,6 @@
 // RicettaLab, versione a file unico: l'app si apre anche senza connessione.
 // Le ricette non passano di qui: stanno nell'archivio del browser (IndexedDB).
-const CACHE = 'ricettalab-450273a5b897';
+const CACHE = 'ricettalab-eb881bedfacc';
 const FILE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png'];
 
 self.addEventListener('install', (e) => {
