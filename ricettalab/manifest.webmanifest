@@ -1,0 +1,29 @@
+{
+  "name": "RicettaLab",
+  "short_name": "RicettaLab",
+  "description": "Ricette, importazione e modalità cucina, anche con il Bimby. Le ricette restano su questo dispositivo.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#4A5722",
+  "background_color": "#F5F2EA",
+  "icons": [
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
