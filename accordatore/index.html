@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accordatore per chitarra</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#e9eeec, #14201e);
+    --panel: light-dark(#f8faf9, #1c2b28);
+    --ink: light-dark(#16302b, #e6efec);
+    --muted: light-dark(#546a65, #9ab0aa);
+    --line: light-dark(#b9c8c4, #3a4f4a);
+    --ok: light-dark(#0b7a4b, #4fd695);
+    --off: light-dark(#b2470f, #ffa166);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 20px 16px;
+    display: grid; place-items: center;
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  }
+  main { width: 100%; max-width: 520px; }
+  h1 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; }
+  .panel { background: var(--panel); border-radius: 14px; padding: 20px; }
+
+  svg { display: block; width: 100%; height: auto; }
+  .tick { stroke: var(--line); stroke-width: 2; }
+  .tick.major { stroke: var(--muted); stroke-width: 3; }
+  .zone { fill: none; stroke: var(--ok); stroke-width: 8; }
+  .scale { fill: var(--muted); font-size: 13px; text-anchor: middle; }
+  #needle { stroke: var(--off); stroke-width: 4; stroke-linecap: round; }
+  #hub { fill: var(--off); }
+  .ok #needle { stroke: var(--ok); }
+  .ok #hub { fill: var(--ok); }
+  .idle #needle, .idle #hub, .idle .readout { opacity: .4; }
+
+  .readout { text-align: center; font-variant-numeric: tabular-nums; }
+  #note { font-size: 4rem; font-weight: 600; line-height: 1.1; }
+  #note small { font-size: 1.25rem; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  #detail { color: var(--muted); }
+  #status { min-height: 3em; margin: 8px 0 0; text-align: center; font-weight: 600;
+            display: grid; place-items: center; }
+  .ok #status { color: var(--ok); }
+  .off #status { color: var(--off); }
+
+  .strings { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 16px 0; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
+  .string {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    min-width: 0; padding: 10px 0; border: 2px solid transparent; border-radius: 10px;
+    background: var(--bg);
+  }
+  .string i { height: 34px; border-radius: 3px; background: var(--muted); }
+  .string b { font-weight: 600; white-space: nowrap; }
+  .string span { font-size: .8rem; color: var(--muted); }
+  .string.target { border-color: var(--ink); }
+  .string.done i { background: var(--ok); }
+  .string.done b::after { content: " ✓"; color: var(--ok); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions button { padding: 12px; border-radius: 10px; border: 2px solid var(--ink); background: none; font-weight: 600; }
+  #mic { background: var(--ink); color: var(--panel); }
+  .settings { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 18px; align-items: end; }
+  .settings label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+  .settings label.auto { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; }
+  .settings select, .settings input[type=number] {
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--ink);
+  }
+  input[type=number] { width: 6em; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Accordatore per chitarra</h1>
+  <div class="panel">
+    <div id="tuner" class="idle">
+      <svg viewBox="0 0 400 205" aria-hidden="true">
+        <g id="dial"></g>
+        <line id="needle" x1="200" y1="190" x2="200" y2="48"/>
+        <circle id="hub" cx="200" cy="190" r="9"/>
+      </svg>
+      <div class="readout">
+        <div id="note"></div>
+        <div id="detail"></div>
+      </div>
+      <p id="status" role="status">Attiva il microfono e suona una corda.</p>
+    </div>
+
+    <div class="strings" id="strings"></div>
+
+    <div class="actions">
+      <button id="mic">Attiva microfono</button>
+      <button id="play">Ascolta la nota</button>
+    </div>
+
+    <div class="settings">
+      <label>Accordatura <select id="tuning"></select></label>
+      <label>La di riferimento (Hz)
+        <input id="a4" type="number" min="415" max="466" step="1" value="440">
+      </label>
+      <label class="auto"><input id="auto" type="checkbox" checked> Riconosci la corda</label>
+    </div>
+  </div>
+</main>
+
+<script>
+/* Rilevamento dell'altezza: algoritmo YIN. Restituisce Hz, oppure 0 se non c'è una nota chiara. */
+function detectPitch(buf, sampleRate) {
+  const maxLag = Math.floor(sampleRate / 55);
+  const minLag = Math.floor(sampleRate / 500);
+  const size = buf.length - maxLag - 1;
+  let energy = 0;
+  for (let i = 0; i < buf.length; i++) energy += buf[i] * buf[i];
+  if (size <= 0 || Math.sqrt(energy / buf.length) < 0.003) return 0;
+
+  const d = new Float32Array(maxLag + 1);
+  d[0] = 1;
+  let sum = 0;
+  for (let lag = 1; lag <= maxLag; lag++) {
+    let diff = 0;
+    for (let i = 0; i < size; i++) {
+      const x = buf[i] - buf[i + lag];
+      diff += x * x;
+    }
+    sum += diff;
+    d[lag] = sum ? diff * lag / sum : 1;
+  }
+
+  let best = 0;
+  for (let lag = minLag; lag < maxLag; lag++) {
+    if (d[lag] < 0.15) {
+      while (lag + 1 < maxLag && d[lag + 1] < d[lag]) lag++;
+      best = lag;
+      break;
+    }
+  }
+  if (!best) return 0;
+
+  const a = d[best - 1], b = d[best], c = d[best + 1];
+  const curve = a - 2 * b + c;
+  return sampleRate / (best + (curve ? (a - c) / (2 * curve) : 0));
+}
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = ["Do","Re♭","Re","Mi♭","Mi","Fa","Fa♯","Sol","La♭","La","Si♭","Si"];
+const LETTERS = ["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
+const TUNINGS = {
+  "Standard": [40,45,50,55,59,64],
+  "Mezzo tono sotto": [39,44,49,54,58,63],
+  "Un tono sotto": [38,43,48,53,57,62],
+  "Drop D": [38,45,50,55,59,64],
+  "DADGAD": [38,45,50,55,57,62],
+  "Sol aperto": [38,43,50,55,59,62],
+  "Re aperto": [38,45,50,54,57,62]
+};
+const TOLERANCE = 5; // centesimi
+
+let notes = TUNINGS.Standard, target = 0, a4 = 440;
+let ctx, stream, source, analyser, buffer, timer, starting = false;
+let history = [], lastHeard = 0, okSince = 0, mutedUntil = 0, tone;
+const done = new Set();
+
+const freqOf = midi => a4 * 2 ** ((midi - 69) / 12);
+const centsFrom = (hz, midi) => 1200 * Math.log2(hz / freqOf(midi));
+const italian = n => n.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function drawDial() {
+  const point = (cents, r) => {
+    const a = cents * 1.2 * Math.PI / 180;
+    return [200 + r * Math.sin(a), 190 - r * Math.cos(a)].map(v => v.toFixed(1));
+  };
+  let s = "";
+  for (let c = -50; c <= 50; c += 5) {
+    const major = c % 25 === 0, [x1, y1] = point(c, major ? 142 : 148), [x2, y2] = point(c, 160);
+    s += `<line class="tick${major ? " major" : ""}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    if (major) {
+      const [x, y] = point(c, 174);
+      s += `<text class="scale" x="${x}" y="${y}">${c > 0 ? "+" : ""}${c}</text>`;
+    }
+  }
+  const p = point(-TOLERANCE, 164), q = point(TOLERANCE, 164);
+  $("dial").innerHTML = s + `<path class="zone" d="M${p} A164 164 0 0 1 ${q}"/>`;
+}
+
+function setNeedle(cents) {
+  const c = Math.max(-50, Math.min(50, cents));
+  $("needle").setAttribute("transform", `rotate(${(c * 1.2).toFixed(2)} 200 190)`);
+}
+
+function buildStrings() {
+  $("strings").replaceChildren(...notes.map((m, i) => {
+    const b = document.createElement("button");
+    b.className = "string";
+    b.innerHTML = `<i style="width:${6 - i * 0.9}px"></i><b>${NAMES[m % 12]}</b><span>${6 - i}ª</span>`;
+    b.setAttribute("aria-label", `${6 - i}ª corda, ${NAMES[m % 12]}`);
+    b.onclick = () => { $("auto").checked = false; setTarget(i); resetReading(); };
+    return b;
+  }));
+}
+
+function renderStrings() {
+  [...$("strings").children].forEach((b, i) => {
+    b.classList.toggle("target", i === target);
+    b.classList.toggle("done", done.has(i));
+    b.setAttribute("aria-pressed", i === target);
+  });
+}
+
+function setTarget(i) {
+  target = i;
+  okSince = 0;
+  const m = notes[i];
+  $("note").innerHTML = `${NAMES[m % 12]}<small>${LETTERS[m % 12]}${Math.floor(m / 12) - 1}</small>`;
+  $("detail").textContent = `Obiettivo ${italian(freqOf(m))} Hz`;
+  renderStrings();
+}
+
+function setStatus(text, cls) {
+  $("tuner").className = cls;
+  if ($("status").textContent !== text) $("status").textContent = text;
+}
+
+function resetReading() {
+  history = [];
+  okSince = 0;
+  setNeedle(0);
+  setStatus(stream ? "Suona una corda." : "Attiva il microfono e suona una corda.", "idle");
+}
+
+function tick() {
+  const now = performance.now();
+  if (now < mutedUntil) return;
+  analyser.getFloatTimeDomainData(buffer);
+  const hz = detectPitch(buffer, ctx.sampleRate);
+  if (!hz) {
+    okSince = 0;
+    if (now - lastHeard > 400) history = [];
+    if (now - lastHeard > 2500) setStatus("Suona una corda.", "idle");
+    return;
+  }
+  lastHeard = now;
+  // Cambio di nota: si riparte. Un singolo salto isolato viene assorbito dalla mediana.
+  history.push(hz);
+  if (history.length > 5) history.shift();
+  if (history.length < 3) return;
+  const last = history.slice(-3);
+  if (Math.max(...last) / Math.min(...last) < 1.03 && Math.abs(Math.log2(last[0] / history[0])) > 0.05) history = last;
+  const f = [...history].sort((x, y) => x - y)[history.length >> 1];
+
+  if ($("auto").checked) {
+    let near = 0;
+    notes.forEach((m, i) => {
+      if (Math.abs(centsFrom(f, m)) < Math.abs(centsFrom(f, notes[near]))) near = i;
+    });
+    if (near !== target) setTarget(near);
+  }
+
+  const cents = centsFrom(f, notes[target]), r = Math.round(cents);
+  setNeedle(cents);
+  $("detail").textContent = `${italian(f)} Hz, obiettivo ${italian(freqOf(notes[target]))} Hz (${r > 0 ? "+" : ""}${r} cent)`;
+
+  if (Math.abs(cents) <= TOLERANCE) {
+    okSince ||= now;
+    if (now - okSince > 500 && !done.has(target)) { done.add(target); renderStrings(); }
+    setStatus("Accordata", "ok");
+  } else {
+    okSince = 0;
+    if (Math.abs(cents) > 15 && done.delete(target)) renderStrings();
+    setStatus(cents < 0 ? "Troppo bassa: tendi la corda" : "Troppo alta: allenta la corda", "off");
+  }
+}
+
+async function audio() {
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state !== "running") await ctx.resume();
+}
+
+function stopMic() {
+  clearInterval(timer);
+  stream?.getTracks().forEach(t => t.stop());
+  source?.disconnect();
+  stream = source = null;
+  $("mic").textContent = "Attiva microfono";
+  resetReading();
+}
+
+$("mic").onclick = async () => {
+  if (stream) return stopMic();
+  if (starting) return;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return setStatus("Questo browser non consente il microfono qui. Apri il file con Chrome, oppure da un indirizzo https.", "off");
+  }
+  starting = true;
+  setStatus("Consenti l'uso del microfono nella richiesta del browser.", "idle");
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+    await audio();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = ctx.sampleRate > 50000 ? 8192 : 4096;
+    buffer = new Float32Array(analyser.fftSize);
+    source = ctx.createMediaStreamSource(stream);
+    source.connect(analyser);
+    stream.getAudioTracks()[0].onended = stopMic;
+    $("mic").textContent = "Ferma microfono";
+    resetReading();
+    timer = setInterval(tick, 50);
+  } catch (e) {
+    stopMic();
+    setStatus(
+      e.name === "NotAllowedError" ? "Microfono bloccato. Consentilo nelle impostazioni del browser e del sistema, poi riprova."
+      : e.name === "NotFoundError" ? "Nessun microfono trovato. Collegane uno e riprova."
+      : "Impossibile usare il microfono: " + e.message, "off");
+  } finally {
+    starting = false;
+  }
+};
+
+$("play").onclick = async () => {
+  await audio();
+  tone?.gain.disconnect();
+  const t = ctx.currentTime, f = freqOf(notes[target]);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+  gain.connect(ctx.destination);
+  // Gli armonici rendono udibili le corde basse anche su casse piccole.
+  const real = new Float32Array(9), imag = new Float32Array([0, 1, .6, .4, .25, .15, .1, .06, .04]);
+  const osc = ctx.createOscillator();
+  osc.setPeriodicWave(ctx.createPeriodicWave(real, imag));
+  osc.frequency.value = f;
+  osc.connect(gain);
+  osc.start(t);
+  osc.stop(t + 2.5);
+  tone = { gain };
+  // Il microfono ignora la nota di riferimento mentre suona.
+  mutedUntil = performance.now() + 2600;
+  resetReading();
+};
+
+$("tuning").append(...Object.keys(TUNINGS).map(n => new Option(n)));
+$("tuning").onchange = e => {
+  notes = TUNINGS[e.target.value];
+  done.clear();
+  buildStrings();
+  setTarget(0);
+  resetReading();
+};
+$("a4").onchange = e => {
+  a4 = Math.max(415, Math.min(466, +e.target.value || 440));
+  e.target.value = a4;
+  done.clear();
+  setTarget(target);
+  resetReading();
+};
+
+drawDial();
+buildStrings();
+setTarget(0);
+</script>
+</body>
+</html>
