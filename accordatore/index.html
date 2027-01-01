@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9eeec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Accordatore">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<link rel="apple-touch-icon" href="icona-192.png">
 <title>Accordatore per chitarra</title>
 <style>
   :root {
@@ -31,7 +37,8 @@
   .tick.major { stroke: var(--muted); stroke-width: 3; }
   .zone { fill: none; stroke: var(--ok); stroke-width: 8; }
   .scale { fill: var(--muted); font-size: 13px; text-anchor: middle; }
-  #needle { stroke: var(--off); stroke-width: 4; stroke-linecap: round; }
+  #needle { stroke: var(--off); stroke-width: 4; stroke-linecap: round;
+            transform-origin: 200px 190px; transition: transform .12s linear; }
   #hub { fill: var(--off); }
   .ok #needle { stroke: var(--ok); }
   .ok #hub { fill: var(--ok); }
@@ -65,6 +72,8 @@
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .actions button { padding: 12px; border-radius: 10px; border: 2px solid var(--ink); background: none; font-weight: 600; }
   #mic { background: var(--ink); color: var(--panel); }
+  #install { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 10px; background: var(--bg); font-weight: 600; }
+  #install[hidden] { display: none; }
   .settings { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 18px; align-items: end; }
   .settings label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
   .settings label.auto { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; }
@@ -99,6 +108,7 @@
       <button id="mic">Attiva microfono</button>
       <button id="play">Ascolta la nota</button>
     </div>
+    <button id="install" hidden>Installa come app</button>
 
     <div class="settings">
       <label>Accordatura <select id="tuning"></select></label>
@@ -116,13 +126,11 @@ function detectPitch(buf, sampleRate) {
   const maxLag = Math.floor(sampleRate / 55);
   const minLag = Math.floor(sampleRate / 500);
   const size = buf.length - maxLag - 1;
-  let energy = 0;
-  for (let i = 0; i < buf.length; i++) energy += buf[i] * buf[i];
-  if (size <= 0 || Math.sqrt(energy / buf.length) < 0.003) return 0;
+  if (size <= 0) return 0;
 
   const d = new Float32Array(maxLag + 1);
   d[0] = 1;
-  let sum = 0;
+  let sum = 0, min = 1;
   for (let lag = 1; lag <= maxLag; lag++) {
     let diff = 0;
     for (let i = 0; i < size; i++) {
@@ -131,21 +139,70 @@ function detectPitch(buf, sampleRate) {
     }
     sum += diff;
     d[lag] = sum ? diff * lag / sum : 1;
+    if (lag >= minLag && lag < maxLag && d[lag] < min) min = d[lag];
   }
+  if (min > 0.15) return 0;
 
+  // Il primo minimo quasi profondo quanto il migliore: evita sia gli armonici sia i multipli del periodo.
   let best = 0;
   for (let lag = minLag; lag < maxLag; lag++) {
-    if (d[lag] < 0.15) {
-      while (lag + 1 < maxLag && d[lag + 1] < d[lag]) lag++;
-      best = lag;
-      break;
-    }
+    if (d[lag] <= min + 0.06 && d[lag] <= d[lag - 1] && d[lag] <= d[lag + 1]) { best = lag; break; }
   }
   if (!best) return 0;
 
   const a = d[best - 1], b = d[best], c = d[best + 1];
   const curve = a - 2 * b + c;
   return sampleRate / (best + (curve ? (a - c) / (2 * curve) : 0));
+}
+
+/* Segue la nota nel tempo: ignora il rumore di fondo e le letture isolate,
+   e cambia nota solo quando quella nuova è confermata. Restituisce Hz, oppure 0. */
+function createTracker() {
+  const cents = (a, b) => 1200 * Math.log2(a / b);
+  const median = list => [...list].sort((x, y) => x - y)[list.length >> 1];
+  let pitch = 0, recent = [], pending = [], levels = [], floor = 0.005, peak = 0, heardAt = 0, pluckedAt = -1e9;
+
+  return function track(buf, sampleRate, now) {
+    let energy = 0;
+    for (const x of buf) energy += x * x;
+    const level = Math.sqrt(energy / buf.length);
+
+    // Il fondo si misura solo quando nessuna corda sta suonando.
+    if (!pitch) { floor = Math.min(level, floor * 1.02, 0.005); peak *= 0.98; }
+    peak = Math.max(peak, level);
+    levels.push(level);
+    if (levels.length > 4) levels.shift();
+    if (level > 1.5 * Math.min(...levels)) pluckedAt = now;
+    const plucked = now - pluckedAt < 600;
+
+    const hz = level > Math.max(0.0015, 4 * floor) ? detectPitch(buf, sampleRate) : 0;
+    if (!hz) {
+      pending = [];
+      if (now - heardAt > 500) { pitch = 0; recent = []; }
+      return 0;
+    }
+
+    if (pitch && Math.abs(cents(hz, pitch)) < 80) {
+      pending = [];
+      recent.push(hz);
+      if (recent.length > 7) recent.shift();
+    } else {
+      // Nella coda della nota il ronzio dell'ambiente falsa la lettura: meglio tenere l'ultima buona.
+      if (!plucked && level < peak / 2) return 0;
+      if (pitch) {
+        // Un armonico della corda che suona già non è una nota nuova, a meno di una nuova pizzicata.
+        const n = Math.round(hz / pitch);
+        if (n > 1 && Math.abs(cents(hz, n * pitch)) < 60 && !plucked) return 0;
+      }
+      if (pending.length && Math.abs(cents(hz, pending[pending.length - 1])) > 40) pending = [];
+      pending.push(hz);
+      if (pending.length < (pitch ? 5 : 3)) return 0;
+      recent = pending;
+      pending = [];
+    }
+    heardAt = now;
+    return pitch = median(recent);
+  };
 }
 </script>
 
@@ -166,7 +223,7 @@ const TOLERANCE = 5; // centesimi
 
 let notes = TUNINGS.Standard, target = 0, a4 = 440;
 let ctx, stream, source, analyser, buffer, timer, starting = false;
-let history = [], lastHeard = 0, okSince = 0, mutedUntil = 0, tone;
+let track = createTracker(), shown = null, lastHeard = 0, okSince = 0, mutedUntil = 0, tone;
 const done = new Set();
 
 const freqOf = midi => a4 * 2 ** ((midi - 69) / 12);
@@ -193,7 +250,7 @@ function drawDial() {
 
 function setNeedle(cents) {
   const c = Math.max(-50, Math.min(50, cents));
-  $("needle").setAttribute("transform", `rotate(${(c * 1.2).toFixed(2)} 200 190)`);
+  $("needle").style.transform = `rotate(${(c * 1.2).toFixed(2)}deg)`;
 }
 
 function buildStrings() {
@@ -217,6 +274,7 @@ function renderStrings() {
 
 function setTarget(i) {
   target = i;
+  shown = null;
   okSince = 0;
   const m = notes[i];
   $("note").innerHTML = `${NAMES[m % 12]}<small>${LETTERS[m % 12]}${Math.floor(m / 12) - 1}</small>`;
@@ -230,7 +288,8 @@ function setStatus(text, cls) {
 }
 
 function resetReading() {
-  history = [];
+  track = createTracker();
+  shown = null;
   okSince = 0;
   setNeedle(0);
   setStatus(stream ? "Suona una corda." : "Attiva il microfono e suona una corda.", "idle");
@@ -240,35 +299,31 @@ function tick() {
   const now = performance.now();
   if (now < mutedUntil) return;
   analyser.getFloatTimeDomainData(buffer);
-  const hz = detectPitch(buffer, ctx.sampleRate);
-  if (!hz) {
-    okSince = 0;
-    if (now - lastHeard > 400) history = [];
+  const f = track(buffer, ctx.sampleRate, now);
+  if (!f) {
+    // La lancetta resta sull'ultima lettura buona.
+    if (now - lastHeard > 400) okSince = 0;
     if (now - lastHeard > 2500) setStatus("Suona una corda.", "idle");
     return;
   }
   lastHeard = now;
-  // Cambio di nota: si riparte. Un singolo salto isolato viene assorbito dalla mediana.
-  history.push(hz);
-  if (history.length > 5) history.shift();
-  if (history.length < 3) return;
-  const last = history.slice(-3);
-  if (Math.max(...last) / Math.min(...last) < 1.03 && Math.abs(Math.log2(last[0] / history[0])) > 0.05) history = last;
-  const f = [...history].sort((x, y) => x - y)[history.length >> 1];
 
   if ($("auto").checked) {
     let near = 0;
     notes.forEach((m, i) => {
       if (Math.abs(centsFrom(f, m)) < Math.abs(centsFrom(f, notes[near]))) near = i;
     });
-    if (near !== target) setTarget(near);
+    // Margine di 40 cent: a metà strada fra due corde l'obiettivo non oscilla.
+    if (Math.abs(centsFrom(f, notes[near])) + 40 < Math.abs(centsFrom(f, notes[target]))) setTarget(near);
   }
 
-  const cents = centsFrom(f, notes[target]), r = Math.round(cents);
+  const raw = centsFrom(f, notes[target]);
+  shown = shown === null ? raw : shown + (raw - shown) * 0.35;
+  const cents = shown, r = Math.round(cents);
   setNeedle(cents);
   $("detail").textContent = `${italian(f)} Hz, obiettivo ${italian(freqOf(notes[target]))} Hz (${r > 0 ? "+" : ""}${r} cent)`;
 
-  if (Math.abs(cents) <= TOLERANCE) {
+  if (Math.abs(cents) <= (okSince ? TOLERANCE + 2 : TOLERANCE)) {
     okSince ||= now;
     if (now - okSince > 500 && !done.has(target)) { done.add(target); renderStrings(); }
     setStatus("Accordata", "ok");
@@ -310,7 +365,10 @@ $("mic").onclick = async () => {
     analyser.fftSize = ctx.sampleRate > 50000 ? 8192 : 4096;
     buffer = new Float32Array(analyser.fftSize);
     source = ctx.createMediaStreamSource(stream);
-    source.connect(analyser);
+    // Fuori dal campo della chitarra c'è solo rumore.
+    const low = new BiquadFilterNode(ctx, { type: "highpass", frequency: 55 });
+    const high = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 1200 });
+    source.connect(low).connect(high).connect(analyser);
     stream.getAudioTracks()[0].onended = stopMic;
     $("mic").textContent = "Ferma microfono";
     resetReading();
@@ -364,6 +422,16 @@ $("a4").onchange = e => {
   setTarget(target);
   resetReading();
 };
+
+// In secondo piano il microfono si spegne.
+document.addEventListener("visibilitychange", () => { if (document.hidden && stream) stopMic(); });
+
+// App installabile (solo dal sito, non aprendo il file dal disco).
+if (location.protocol === "https:" || location.hostname === "localhost") navigator.serviceWorker?.register("sw.js");
+let installPrompt;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; $("install").hidden = false; });
+addEventListener("appinstalled", () => { $("install").hidden = true; });
+$("install").onclick = () => { installPrompt?.prompt(); $("install").hidden = true; };
 
 drawDial();
 buildStrings();
