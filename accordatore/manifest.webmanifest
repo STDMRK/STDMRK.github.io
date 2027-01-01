@@ -3,7 +3,6 @@
   "short_name": "Accordatore",
   "description": "Accordatore per chitarra che ascolta dal microfono, anche senza connessione.",
   "lang": "it",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
