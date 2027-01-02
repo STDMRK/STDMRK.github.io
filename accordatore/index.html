@@ -26,11 +26,13 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; padding: 20px 16px;
-    display: grid; place-items: center;
+    display: grid; place-items: start center;
     background: var(--bg); color: var(--ink);
     font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   }
   main { width: 100%; max-width: 520px; }
+  main.wide { max-width: 940px; }
+  [hidden] { display: none !important; }
   h1 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; }
   .panel { background: var(--panel); border-radius: 14px; padding: 20px; }
 
@@ -75,7 +77,6 @@
   .actions button { padding: 12px; border-radius: 10px; border: 2px solid var(--ink); background: none; font-weight: 600; }
   #mic { background: var(--ink); color: var(--panel); }
   #install { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 10px; background: var(--bg); font-weight: 600; }
-  #install[hidden] { display: none; }
   .settings { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 18px; align-items: end; }
   .settings label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
   .settings label.auto { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; }
@@ -85,12 +86,77 @@
   }
   input[type=number] { width: 6em; }
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ok); }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 520px; margin-bottom: 16px; }
+  .tabs a { padding: 10px; border-radius: 10px; text-align: center; font-weight: 600; text-decoration: none;
+            color: inherit; border: 2px solid var(--line); }
+  .tabs a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+
+  h2 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; }
+  h3 { margin: 18px 0 8px; font-size: 1rem; font-weight: 600; }
+  .hint { margin: 0; color: var(--muted); font-size: .95rem; }
+  #chords .panel + .panel { margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chips button, .roots button, .modes button {
+    border: 2px solid transparent; border-radius: 10px; background: var(--bg); font-weight: 600; }
+  .chips button { padding: 8px 14px; }
+  .roots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
+  .roots button { min-width: 0; min-height: 50px; padding: 4px 0; line-height: 1.2; }
+  #chords button[aria-pressed=true] { border-color: var(--ink); }
+  .kind { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+  .kind select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
+                 background: var(--panel); color: var(--ink); font-size: 1rem; }
+
+  .detail { display: grid; gap: 24px; }
+  .detail > div { min-width: 0; }
+  #chordName { font-size: 2.4rem; font-weight: 600; line-height: 1.1; margin: 0; }
+  #chordLong { margin: 4px 0 8px; font-weight: 600; }
+  #bigDiagram svg { max-width: 300px; margin: 0 auto; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 8px; }
+  .modes button { padding: 8px 4px; }
+  #posText { text-align: center; margin: 0 0 12px; }
+  #tones { list-style: none; margin: 12px 0 0; padding: 0; }
+  #tones li { display: grid; grid-template-columns: 3em 4em 1fr; padding: 6px 0; border-top: 1px solid var(--line); }
+  #tones b { font-weight: 600; }
+  #sound { margin-top: 10px; }
+  #tones .root b { color: var(--ok); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+  .cards button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 8px 6px; border: 2px solid transparent; border-radius: 10px;
+                  background: var(--bg); text-align: center; line-height: 1.25; }
+  .cards b { display: block; font-weight: 600; }
+  .cards span { display: block; font-size: .8rem; color: var(--muted); }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details ul { margin: 8px 0 0; padding-left: 20px; }
+
+  .wire { stroke: var(--muted); }
+  .fret { stroke: var(--line); stroke-width: 2; }
+  .nut { stroke: var(--ink); stroke-width: 6; }
+  .dot { fill: var(--ink); }
+  .dot.root { fill: var(--ok); }
+  .bar { stroke: var(--ink); stroke-linecap: round; opacity: .35; }
+  .open { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .open.root { stroke: var(--ok); }
+  .t { fill: var(--ink); text-anchor: middle; font-size: 13px; }
+  .t.in { fill: var(--panel); font-weight: 600; }
+  .t.soft { fill: var(--muted); font-size: 12px; }
+  .t.root { fill: var(--ok); font-weight: 600; }
+  .leap { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  @media (min-width: 820px) {
+    .detail { grid-template-columns: 320px 1fr; gap: 36px; }
+    .roots { grid-template-columns: repeat(12, 1fr); }
+  }
 </style>
 </head>
 <body>
 <main>
   <h1>Accordatore per chitarra</h1>
-  <div class="panel">
+  <nav class="tabs">
+    <a href="#accordatore" id="tabTuner">Accordatore</a>
+    <a href="#accordi" id="tabChords">Accordi</a>
+  </nav>
+
+  <div class="panel" id="tunerView">
     <div id="tuner" class="idle">
       <svg viewBox="0 0 400 205" aria-hidden="true">
         <g id="dial"></g>
@@ -118,6 +184,65 @@
         <input id="a4" type="number" min="415" max="466" step="1" value="440">
       </label>
       <label class="auto"><input id="auto" type="checkbox" checked> Riconosci la corda</label>
+    </div>
+  </div>
+
+  <div id="chords" hidden>
+    <div class="panel">
+      <h2>Inizia da questi otto</h2>
+      <p class="hint">Sono i più facili per la mano e bastano per moltissime canzoni.</p>
+      <div class="chips" id="starters"></div>
+
+      <h3>Oppure scegli una nota e un tipo</h3>
+      <div class="roots" id="roots"></div>
+      <label class="kind">Tipo di accordo <select id="kind"></select></label>
+    </div>
+
+    <div class="panel" id="chordPanel">
+      <div class="detail">
+        <div>
+          <p id="chordName"></p>
+          <p id="chordLong"></p>
+          <div id="bigDiagram"></div>
+          <div class="modes" id="modes" role="group" aria-label="Cosa mostrare nei pallini">
+            <button data-mode="finger">Dita</button>
+            <button data-mode="note">Note</button>
+            <button data-mode="degree">Gradi</button>
+          </div>
+          <p class="hint" id="posText" role="status"></p>
+          <div class="actions">
+            <button id="strum">Ascolta</button>
+            <button id="arpeggio">Corda per corda</button>
+          </div>
+        </div>
+        <div>
+          <h2>Come è costruito</h2>
+          <p class="hint">Immagina le note su una sola corda: ogni casella è un tasto, cioè un semitono.</p>
+          <div id="structure"></div>
+          <ul id="tones"></ul>
+          <p class="hint" id="sound"></p>
+          <details>
+            <summary>Come si legge il disegno della mano</summary>
+            <ul>
+              <li>Le linee verticali sono le corde: a sinistra la più grossa (Mi basso), a destra la più sottile.</li>
+              <li>Le linee orizzontali sono i tasti. La linea spessa in alto è il capotasto.</li>
+              <li>I numeri sono le dita: 1 indice, 2 medio, 3 anulare, 4 mignolo.</li>
+              <li>○ corda a vuoto, suonala senza premere. × corda da non suonare.</li>
+              <li>Il pallino verde è la fondamentale, la nota che dà il nome all'accordo.</li>
+              <li>La fascia che unisce più corde è un barrè: un solo dito le preme tutte.</li>
+              <li>Il numero a lato indica da quale tasto parte il disegno.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      <h3>Dove suonarlo sul manico</h3>
+      <div class="cards" id="positions"></div>
+    </div>
+
+    <div class="panel">
+      <h2 id="allTitle"></h2>
+      <p class="hint">Tocca un accordo per vederlo in grande. I disegni valgono per l'accordatura standard.</p>
+      <div id="gallery"></div>
     </div>
   </div>
 </main>
@@ -205,6 +330,176 @@ function createTracker() {
     heardAt = now;
     return pitch = median(recent);
   };
+}
+</script>
+
+<script>
+/* Archivio degli accordi.
+   open: posizioni con corde a vuoto, "radice: tasti/dita" dalla 6ª alla 1ª corda.
+   move: posizioni mobili, "corda della fondamentale: distanze dal suo tasto / dita". */
+const STANDARD = [40,45,50,55,59,64];
+const KINDS = [
+  { group: "Fondamentali", list: [
+    { id: "", name: "Maggiore", tones: "1 3 5", sound: "Suono aperto e sereno. È l'accordo di base da cui derivano gli altri.",
+      open: "C:x32010/x32010 D:xx0232/xx0132 E:022100/023100 F:xx3211/xx3211 G:320003/210003 A:x02220/x01230",
+      move: "6:0 2 2 1 0 0/134211 5:x 0 2 2 2 0/x12341 4:x x 0 2 3 2/xx1243 5:x 0 -1 -3 -2 -3/x43121" },
+    { id: "m", name: "Minore", tones: "1 b3 5", sound: "Suono malinconico. Cambia una sola nota rispetto al maggiore: la terza scende di un tasto.",
+      open: "D:xx0231/xx0231 E:022000/023000 A:x02210/x02310",
+      move: "6:0 2 2 0 0 0/134111 5:x 0 2 2 1 0/x13421 4:x x 0 2 3 1/xx1342" },
+    { id: "5", name: "Quinta (power chord)", tones: "1 5", sound: "Né maggiore né minore, perché manca la terza. È l'accordo del rock con la distorsione.",
+      open: "E:022xxx/023xxx A:x022xx/x023xx D:xx023x/xx013x",
+      move: "6:0 2 2 x x x/134xxx 5:x 0 2 2 x x/x134xx 4:x x 0 2 3 x/xx134x" } ] },
+  { group: "Settime", list: [
+    { id: "7", name: "Settima (di dominante)", tones: "1 3 5 b7", sound: "Suono teso che chiede di risolvere. È il cuore del blues.",
+      open: "C:x32310/x32410 D:xx0212/xx0213 E:020100/020100 G:320001/320001 A:x02020/x02030 B:x21202/x21304",
+      move: "6:0 2 0 1 0 0/131211 5:x 0 2 0 2 0/x13141 4:x x 0 2 1 2/xx1324" },
+    { id: "maj7", name: "Settima maggiore", tones: "1 3 5 7", sound: "Suono morbido e sognante, tipico di bossa nova e jazz.",
+      open: "C:x32000/x32000 D:xx0222/xx0123 E:021100/031200 F:xx3210/xx3210 G:320002/320001 A:x02120/x02130",
+      move: "6:0 x 1 1 0 x/1x342x 5:x 0 2 1 2 0/x13241 4:x x 0 2 2 2/xx1333" },
+    { id: "m7", name: "Minore settima", tones: "1 b3 5 b7", sound: "Minore più settima: malinconico ma rilassato.",
+      open: "D:xx0211/xx0211 E:020000/020000 A:x02010/x02010 B:x20202/x10203",
+      move: "6:0 2 0 0 0 0/131111 5:x 0 2 0 1 0/x13121 4:x x 0 2 1 1/xx1423" },
+    { id: "m(maj7)", name: "Minore con settima maggiore", tones: "1 b3 5 7", sound: "Minore più settima maggiore: misterioso, da film di spionaggio.",
+      open: "D:xx0221/xx0231 E:021000/021000 A:x02110/x03120",
+      move: "6:0 2 1 0 0 0/132111 5:x 0 2 1 1 0/x14231 4:x x 0 2 2 1/xx1342" } ] },
+  { group: "Sospesi", list: [
+    { id: "sus2", name: "Sospeso seconda", tones: "1 2 5", sound: "La seconda prende il posto della terza: suono arioso, in attesa.",
+      open: "C:x30033/x10034 D:xx0230/xx0130 E:024400/013400 G:300233/200134 A:x02200/x01200",
+      move: "5:x 0 2 2 0 0/x13411 4:x x 0 2 3 0/xx1341" },
+    { id: "sus4", name: "Sospeso quarta", tones: "1 4 5", sound: "La quarta prende il posto della terza: vuole tornare al maggiore.",
+      open: "C:x33011/x34011 D:xx0233/xx0123 E:022200/023400 G:330013/230014 A:x02230/x01230",
+      move: "6:0 2 2 2 0 0/123411 5:x 0 2 2 3 0/x12341 4:x x 0 2 3 3/xx1234" },
+    { id: "7sus4", name: "Settima sospeso quarta", tones: "1 4 5 b7", sound: "Sospeso più settima: tensione morbida, molto usata prima di una settima.",
+      open: "D:xx0213/xx0213 E:020200/020300 G:330011/340011 A:x02030/x01030",
+      move: "6:0 2 0 2 0 0/131411 5:x 0 2 0 3 0/x13141 4:x x 0 2 1 3/xx1324" } ] },
+  { group: "Seste e note aggiunte", list: [
+    { id: "6", name: "Sesta", tones: "1 3 5 6", sound: "Maggiore con una nota dolce in più, dal sapore rétro.",
+      open: "C:x32210/x42310 D:xx0202/xx0102 E:022120/023140 G:320000/210000 A:x02222/x01111",
+      move: "6:0 x -1 1 0 x/2x143x 5:x 0 2 2 2 2/x13333 4:x x 0 2 0 2/xx1314" },
+    { id: "m6", name: "Minore sesta", tones: "1 b3 5 6", sound: "Minore più sesta: elegante e un po' drammatico.",
+      open: "D:xx0201/xx0201 E:022020/012030 A:x02212/x02314",
+      move: "6:0 x -1 0 0 0/2x1333 5:x 0 -2 -1 -2 0/x31214 4:x x 0 2 0 1/xx1312" },
+    { id: "add9", name: "Maggiore con nona aggiunta", tones: "1 3 5 9", sound: "Maggiore più brillante, amatissimo nel pop.",
+      open: "C:x32030/x21030 E:024100/024100 F:xx3213/xx3214 G:320203/310204 A:x02420/x01420",
+      move: "5:x 0 -1 -3 0 -3/x32141 6:0 -1 -3 -1 -3 x/42131x" },
+    { id: "m(add9)", name: "Minore con nona aggiunta", tones: "1 b3 5 9", sound: "Minore più nona: intenso e cinematografico.",
+      open: "E:024000/013000 A:x02410/x02410",
+      move: "5:x 0 -2 -3 0 x/x3214x 6:0 2 4 0 0 0/124111" },
+    { id: "6/9", name: "Sesta e nona", tones: "1 3 5 6 9", sound: "Sesta più nona: un finale classico nel jazz e nello swing.",
+      open: "G:320200/310200 A:x02422/x01311",
+      move: "5:x 0 -1 -1 0 0/x21134 6:0 -1 -1 -1 0 0/211134" } ] },
+  { group: "Diminuiti e aumentati", list: [
+    { id: "dim", name: "Diminuito", tones: "1 b3 b5", sound: "Terza e quinta abbassate: suono instabile, di passaggio.",
+      open: "D:xx0131/xx0131 E:0120xx/0120xx A:x0121x/x0132x",
+      move: "5:x 0 1 2 1 x/x1243x 4:x x 0 1 3 1/xx1243 6:0 1 2 0 x x/1231xx" },
+    { id: "dim7", name: "Diminuito settima", tones: "1 b3 b5 bb7", sound: "Suspense da film muto. La stessa forma si ripete ogni tre tasti.",
+      open: "D:xx0101/xx0102 E:012020/012030 A:x01212/x01324 B:x20101/x30102",
+      move: "5:x 0 1 -1 1 x/x2314x 4:x x 0 1 0 1/xx1324 6:0 x -1 0 -1 x/2x131x" },
+    { id: "m7♭5", name: "Semidiminuito", tones: "1 b3 b5 b7", sound: "Minore settima con la quinta abbassata: cupo ma delicato.",
+      open: "D:xx0111/xx0111 E:0100xx/0100xx A:x0101x/x0102x",
+      move: "5:x 0 1 0 1 x/x1324x 6:0 x 0 0 -1 x/2x341x 4:x x 0 1 1 1/xx1234" },
+    { id: "aug", name: "Aumentato", tones: "1 3 #5", sound: "Quinta alzata di un tasto: suono sospeso, come una domanda.",
+      open: "C:x32110/x43120 D:xx0332/xx0231 E:032110/043120 G:321003/321004 A:x03221/x04231",
+      move: "5:x 0 -1 -2 -2 x/x3211x 6:0 x 2 1 1 x/1x423x 4:x x 0 3 3 2/xx1342" } ] },
+  { group: "Estesi", list: [
+    { id: "9", name: "Nona", tones: "1 3 5 b7 9", sound: "Settima più nona: il colore del funk e del blues.",
+      open: "E:020102/020103 G:300201/300201 A:x02423/x01423",
+      move: "5:x 0 -1 0 0 0/x21333 6:0 2 0 1 0 2/131214" },
+    { id: "maj9", name: "Settima maggiore e nona", tones: "1 3 5 7 9", sound: "Settima maggiore più nona: ampio e luminoso.",
+      open: "C:x30000/x30000 E:021102/031204 G:300202/300102",
+      move: "5:x 0 -1 1 0 x/x2143x 6:0 x 1 1 0 2/1x2314" },
+    { id: "m9", name: "Minore settima e nona", tones: "1 b3 5 b7 9", sound: "Minore settima più nona: vellutato, da soul e neo soul.",
+      open: "E:020002/010002 A:x02413/x02413",
+      move: "5:x 0 -2 0 0 x/x2134x 6:0 2 0 0 0 2/131114" },
+    { id: "11", name: "Undicesima", tones: "1 3 5 b7 9 11", sound: "Sei note in teoria. In pratica spesso si toglie la terza, e suona come un sospeso.",
+      open: "E:000100/000100 G:3x0211/3x0211 A:x00000/x00000",
+      move: "5:x 0 0 0 0 0/x11111 6:0 x 0 -1 -2 x/3x421x" },
+    { id: "m11", name: "Minore undicesima", tones: "1 b3 5 b7 9 11", sound: "Minore settima con nona e undicesima: sospeso e contemplativo.",
+      open: "E:000000/000000 A:x00010/x00010",
+      move: "6:0 x 0 0 -2 x/2x341x 5:x 0 -2 0 -2 -2/x31411" },
+    { id: "13", name: "Tredicesima", tones: "1 3 5 b7 9 13", sound: "Settima più tredicesima: ricco e brillante. Sulla chitarra si tralasciano una o due note.",
+      open: "E:020120/020130 G:323000/213000 A:x02022/x01023",
+      move: "6:0 x 0 1 2 x/1x234x 5:x 0 -1 0 0 2/x21334" } ] },
+  { group: "Settime alterate", list: [
+    { id: "7♭5", name: "Settima con quinta diminuita", tones: "1 3 b5 b7", sound: "Settima con la quinta abbassata: aspra, da jazz.",
+      open: "D:xx0112/xx0112 A:x01023/x01023",
+      move: "6:0 x 0 1 -1 x/2x341x 5:x 0 1 0 2 x/x1324x" },
+    { id: "7♯5", name: "Settima con quinta aumentata", tones: "1 3 #5 b7", sound: "Settima con la quinta alzata: tensione forte verso l'accordo successivo.",
+      open: "E:0x0110/0x0120 G:321001/431002 A:x03021/x03021",
+      move: "6:0 x 0 1 1 x/1x234x 5:x 0 x 0 2 1/x1x243" },
+    { id: "7♭9", name: "Settima con nona minore", tones: "1 3 5 b7 b9", sound: "Scura e drammatica, frequente nel flamenco.",
+      open: "E:020101/030102 G:320101/430102 A:x02323/x01324",
+      move: "5:x 0 -1 0 -1 x/x3142x 6:0 x 0 1 0 1/1x1213" },
+    { id: "7♯9", name: "Settima con nona aumentata", tones: "1 3 5 b7 #9", sound: "L'accordo di Hendrix: maggiore e minore insieme.",
+      open: "E:020103/020104",
+      move: "5:x 0 -1 0 1 x/x2134x 6:0 2 0 1 0 3/131214" } ] }
+];
+const ALL_KINDS = KINDS.flatMap(g => g.list);
+const DEGREES = {
+  "1": "Fondamentale", "2": "Seconda", "b3": "Terza minore", "3": "Terza maggiore", "4": "Quarta",
+  "b5": "Quinta diminuita", "5": "Quinta giusta", "#5": "Quinta aumentata", "6": "Sesta",
+  "bb7": "Settima diminuita", "b7": "Settima minore", "7": "Settima maggiore",
+  "b9": "Nona minore", "9": "Nona", "#9": "Nona aumentata", "11": "Undicesima", "13": "Tredicesima"
+};
+const SCALE = [0,2,4,5,7,9,11], IT = ["Do","Re","Mi","Fa","Sol","La","Si"], EN = ["C","D","E","F","G","A","B"];
+const SIGNS = { "-1": "♭", "0": "", "1": "♯" };
+const mod12 = n => ((n % 12) + 12) % 12;
+
+/* Le note dell'accordo scritte col nome giusto: la terza di Mi è Sol♯, non La♭. */
+function spellChord(root, kind) {
+  const degrees = kind.tones.split(" ").map(id => {
+    const n = +id.replace(/\D/g, ""), sign = id.split("b").length - id.split("#").length;
+    return { id, steps: n - 1, semis: SCALE[(n - 1) % 7] + (n > 7 ? 12 : 0) - sign };
+  });
+  let best;
+  for (let letter = 0; letter < 7; letter++) {
+    const acc = mod12(root - SCALE[letter] + 6) - 6;
+    // Una nota naturale tiene il suo nome: Do non diventa Si♯.
+    if (Math.abs(acc) > 1 || (acc && SCALE.includes(root))) continue;
+    let cost = 0;
+    const tones = degrees.map(d => {
+      const l = (letter + d.steps) % 7, pc = mod12(root + d.semis), a = mod12(pc - SCALE[l] + 6) - 6;
+      cost += Math.abs(a);
+      // I doppi bemolli confondono chi inizia: meglio il nome semplice della stessa nota.
+      const plain = SCALE.indexOf(pc);
+      const name = Math.abs(a) < 2 ? IT[l] + SIGNS[a] : plain >= 0 ? IT[plain] : IT[SCALE.indexOf(pc + 1)] + "♭";
+      return { ...d, pc, name };
+    });
+    if (!best || cost < best.cost || (cost === best.cost && acc < best.acc)) {
+      best = { cost, acc, tones, it: IT[letter] + SIGNS[acc], en: EN[letter] + SIGNS[acc] };
+    }
+  }
+  return best;
+}
+
+/* Tutte le posizioni di un accordo, dalla più vicina al capotasto. */
+function findPositions(root, kind) {
+  const fingersOf = s => [...s].map(c => c === "x" ? 0 : +c);
+  const out = [];
+  for (const item of kind.open.split(" ")) {
+    const [, name, frets, fingers] = item.match(/^(\w):(\w+)\/(\w+)$/);
+    if (SCALE[EN.indexOf(name)] === root) {
+      out.push({ open: true, frets: [...frets].map(c => c === "x" ? null : +c), fingers: fingersOf(fingers) });
+    }
+  }
+  for (const [, string, offsets, fingers] of kind.move.matchAll(/(\d):([-x\d ]+)\/([x\d]+)/g)) {
+    const steps = offsets.split(" ").map(c => c === "x" ? null : +c);
+    let fret = mod12(root - STANDARD[6 - string]);
+    while (fret + Math.min(...steps.filter(v => v !== null)) < 1) fret += 12;
+    const frets = steps.map(v => v === null ? null : v + fret);
+    if (Math.max(...frets) <= 15) out.push({ open: false, frets, fingers: fingersOf(fingers) });
+  }
+  const low = p => p.open ? 0 : Math.min(...p.frets.filter(f => f));
+  const seen = new Set();
+  return out.sort((a, b) => low(a) - low(b)).filter(p => !seen.has(p.frets.join()) && seen.add(p.frets.join()));
+}
+
+/* Un dito su più corde allo stesso tasto è un barrè. */
+function findBarres(pos) {
+  return [1, 2, 3, 4].flatMap(f => {
+    const on = pos.fingers.flatMap((v, i) => v === f ? [i] : []);
+    return on.length > 1 ? [{ from: on[0], to: on[on.length - 1], fret: pos.frets[on[0]], finger: f }] : [];
+  });
 }
 </script>
 
@@ -386,15 +681,23 @@ $("mic").onclick = async () => {
   }
 };
 
-$("play").onclick = async () => {
+/* Suona le note date, una ogni gap secondi. */
+async function playNotes(midis, gap, level) {
   await audio();
-  tone?.gain.disconnect();
-  const t = ctx.currentTime, f = freqOf(notes[target]);
+  tone?.disconnect();
+  tone = ctx.createGain();
+  tone.connect(ctx.destination);
+  midis.forEach((m, i) => pluck(freqOf(m), ctx.currentTime + i * gap, level, tone));
+  // Il microfono ignora le note di riferimento mentre suonano.
+  mutedUntil = performance.now() + 2600 + midis.length * gap * 1000;
+}
+
+function pluck(f, t, level, out) {
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(level, t + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
-  gain.connect(ctx.destination);
+  gain.connect(out);
   // Gli armonici rendono udibili le corde basse anche su casse piccole.
   const real = new Float32Array(9), imag = new Float32Array([0, 1, .6, .4, .25, .15, .1, .06, .04]);
   const osc = ctx.createOscillator();
@@ -403,9 +706,10 @@ $("play").onclick = async () => {
   osc.connect(gain);
   osc.start(t);
   osc.stop(t + 2.5);
-  tone = { gain };
-  // Il microfono ignora la nota di riferimento mentre suona.
-  mutedUntil = performance.now() + 2600;
+}
+
+$("play").onclick = async () => {
+  await playNotes([notes[target]], 0, 0.35);
   resetReading();
 };
 
@@ -435,9 +739,167 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt
 addEventListener("appinstalled", () => { $("install").hidden = true; });
 $("install").onclick = () => { installPrompt?.prompt(); $("install").hidden = true; };
 
+/* ---- Accordi ---- */
+const chord = { root: 4, kind: ALL_KINDS[1], pos: 0, mode: "finger" };
+const STARTERS = [[4, "m"], [9, "m"], [4, ""], [9, ""], [2, ""], [7, ""], [0, ""], [2, "m"]];
+const ROOTS = ["Do","Do♯<br>Re♭","Re","Re♯<br>Mi♭","Mi","Fa","Fa♯<br>Sol♭","Sol","Sol♯<br>La♭","La","La♯<br>Si♭","Si"];
+const ORDINALS = ["6ª","5ª","4ª","3ª","2ª","1ª"];
+const toneAt = (spelled, string, fret) => spelled.tones.find(t => t.pc === mod12(STANDARD[string] + fret));
+const degreeLabel = id => id.replace(/b/g, "♭").replace("#", "♯");
+
+/* Disegno della mano sul manico. Senza mode è la versione piccola, senza scritte nei pallini. */
+function drawChord(pos, spelled, mode) {
+  const pressed = pos.frets.filter(f => f), top = Math.max(0, ...pressed);
+  const base = top <= 5 ? 1 : Math.min(...pressed);
+  const X = i => 36 + i * 28, Y = f => 38 + (f - base + 0.5) * 36;
+  const text = (x, y, s, cls) => `<text class="t ${cls}" x="${x}" y="${y}">${s}</text>`;
+  const root = t => t.id === "1" ? " root" : "";
+  let s = "";
+  for (let r = 0; r <= 5; r++) s += `<line class="${r || base > 1 ? "fret" : "nut"}" x1="35" x2="177" y1="${38 + r * 36}" y2="${38 + r * 36}"/>`;
+  for (let i = 0; i < 6; i++) s += `<line class="wire" stroke-width="${3.4 - i * 0.45}" x1="${X(i)}" x2="${X(i)}" y1="38" y2="218"/>`;
+  if (base > 1) s += `<text class="t" style="font-size:${mode ? 15 : 24}px;font-weight:600" x="${mode ? 11 : 9}" y="${mode ? 61 : 64}">${base}</text>`;
+  for (const b of findBarres(pos)) s += `<line class="bar" stroke-width="${mode ? 24 : 22}" x1="${X(b.from)}" x2="${X(b.to)}" y1="${Y(b.fret)}" y2="${Y(b.fret)}"/>`;
+  pos.frets.forEach((f, i) => {
+    if (f === null) {
+      s += `<path class="open" d="M${X(i) - 6} 14l12 12m0 -12l-12 12"/>`;
+    } else {
+      const t = toneAt(spelled, i, f);
+      const label = mode === "note" ? t.name : mode === "degree" ? degreeLabel(t.id) : "";
+      if (f === 0) s += label ? text(X(i), 25, label, root(t)) : `<circle class="open${root(t)}" cx="${X(i)}" cy="20" r="7"/>`;
+      else {
+        s += `<circle class="dot${root(t)}" cx="${X(i)}" cy="${Y(f)}" r="${mode ? 13 : 11}"/>`;
+        if (mode) s += `<text class="t in" ${label.length > 3 ? 'style="font-size:10px"' : ""} x="${X(i)}" y="${Y(f) + 4.5}">${label || pos.fingers[i]}</text>`;
+      }
+    }
+    if (mode) s += text(X(i), 236, ["Mi","La","Re","Sol","Si","Mi"][i], "soft");
+  });
+  const spoken = pos.frets.map((f, i) => `${ORDINALS[i]} corda ${f === null ? "non suonata" : f ? `tasto ${f} dito ${pos.fingers[i]}` : "a vuoto"}`).join(", ");
+  return `<svg viewBox="${mode ? 0 : -8} 0 ${mode ? 196 : 204} ${mode ? 242 : 224}" ${mode ? `role="img" aria-label="${spoken}"` : 'aria-hidden="true"'}>${s}</svg>`;
+}
+
+/* La struttura: le note dell'accordo messe in fila su una sola corda. */
+function drawStructure(spelled) {
+  const cells = Math.max(12, ...spelled.tones.map(t => t.semis)) + 1;
+  const w = 396 / cells, X = n => 2 + (n + 0.5) * w;
+  let s = `<line class="wire" stroke-width="2.5" x1="2" x2="398" y1="66" y2="66"/>`;
+  for (let n = 0; n <= cells; n++) s += `<line class="fret" x1="${2 + n * w}" x2="${2 + n * w}" y1="46" y2="86"/>`;
+  spelled.tones.forEach((t, i) => {
+    const x = X(t.semis), root = i ? "" : " root";
+    s += `<circle class="dot${root}" cx="${x}" cy="66" r="11"/><text class="t in" style="font-size:11px" x="${x}" y="70">${degreeLabel(t.id)}</text>`
+       + `<text class="t${root}" style="font-size:15px" x="${x}" y="107">${t.name}</text>`;
+    const next = spelled.tones[i + 1];
+    if (next) {
+      const x2 = X(next.semis);
+      s += `<path class="leap" d="M${x + 2} 50Q${(x + x2) / 2} 14 ${x2 - 2} 50"/><text class="t soft" style="font-size:15px" x="${(x + x2) / 2}" y="25">${next.semis - t.semis}</text>`;
+    }
+  });
+  const spoken = spelled.tones.map(t => `${t.name}, ${t.semis} semitoni dalla fondamentale`).join("; ");
+  return `<svg viewBox="0 0 400 114" role="img" aria-label="${spoken}">${s}</svg>`;
+}
+
+function positionLabel(pos) {
+  const wide = findBarres(pos).some(b => b.finger === 1 && b.to - b.from > 2);
+  const low = Math.min(...pos.frets.filter(f => f));
+  return wide ? `Barrè, tasto ${low}` : pos.open && pos.frets.includes(0) ? "Corde a vuoto" : `Tasto ${low}`;
+}
+
+function button(html, onclick, pressed) {
+  const b = document.createElement("button");
+  b.innerHTML = html;
+  b.onclick = onclick;
+  if (pressed !== undefined) b.setAttribute("aria-pressed", pressed);
+  return b;
+}
+
+function chooseChord(root, kind, scroll) {
+  Object.assign(chord, { root, kind, pos: 0 });
+  renderChord();
+  renderGallery();
+  if (scroll) $("chordPanel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function renderChord() {
+  const { root, kind, mode } = chord, spelled = spellChord(root, kind), positions = findPositions(root, kind);
+  const pos = positions[chord.pos];
+  [...$("roots").children].forEach((b, i) => b.setAttribute("aria-pressed", i === root));
+  [...$("modes").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("kind").value = kind.id;
+  $("chordName").textContent = spelled.it + kind.id;
+  $("chordLong").textContent = `${spelled.it} ${kind.name.toLowerCase()}. Negli spartiti: ${spelled.en}${kind.id}`;
+  $("bigDiagram").innerHTML = drawChord(pos, spelled, mode);
+
+  const used = new Set(pos.frets.flatMap((f, i) => f === null ? [] : [mod12(STANDARD[i] + f)]));
+  const missing = spelled.tones.filter(t => !used.has(t.pc)).map(t => `${t.name} (${DEGREES[t.id].toLowerCase()})`);
+  $("posText").textContent = positionLabel(pos) + "."
+    + (missing.length ? ` In questa posizione si ${missing.length > 1 ? "tralasciano" : "tralascia"} ${missing.join(" e ")}: è normale.` : "");
+
+  $("structure").innerHTML = drawStructure(spelled);
+  $("tones").innerHTML = spelled.tones.map((t, i) =>
+    `<li${i ? "" : ' class="root"'}><b>${degreeLabel(t.id)}</b><b>${t.name}</b><span>${DEGREES[t.id]}${i ? `, a ${t.semis} tasti` : ""}</span></li>`).join("");
+  $("sound").textContent = kind.sound;
+  $("positions").replaceChildren(...positions.map((p, i) =>
+    button(`${drawChord(p, spelled)}<span>${positionLabel(p)}</span>`, () => {
+      chord.pos = i;
+      renderChord();
+      $("positions").children[i].focus({ preventScroll: true });
+    }, i === chord.pos)));
+}
+
+function renderGallery() {
+  $("allTitle").textContent = `Tutti gli accordi di ${ROOTS[chord.root].replace("<br>", " / ")}`;
+  $("gallery").replaceChildren(...KINDS.flatMap(g => {
+    const title = document.createElement("h3"), cards = document.createElement("div");
+    title.textContent = g.group;
+    cards.className = "cards";
+    cards.append(...g.list.map(k => {
+      const spelled = spellChord(chord.root, k);
+      return button(`<b>${spelled.it}${k.id}</b>${drawChord(findPositions(chord.root, k)[0], spelled)}<span>${k.name}</span>`,
+        () => chooseChord(chord.root, k, true), k === chord.kind);
+    }));
+    return [title, cards];
+  }));
+}
+
+function playChord(gap) {
+  const pos = findPositions(chord.root, chord.kind)[chord.pos];
+  playNotes(pos.frets.flatMap((f, i) => f === null ? [] : [STANDARD[i] + f]), gap, 0.14);
+}
+
+$("starters").append(...STARTERS.map(([root, id]) => {
+  const kind = ALL_KINDS.find(k => k.id === id);
+  return button(spellChord(root, kind).it + id, () => chooseChord(root, kind, true));
+}));
+$("roots").append(...ROOTS.map((n, i) => button(n, () => chooseChord(i, chord.kind), false)));
+$("kind").append(...KINDS.map(g => {
+  const group = document.createElement("optgroup");
+  group.label = g.group;
+  group.append(...g.list.map(k => new Option(k.id ? `${k.name} (${k.id})` : k.name, k.id)));
+  return group;
+}));
+$("kind").onchange = e => chooseChord(chord.root, ALL_KINDS.find(k => k.id === e.target.value));
+[...$("modes").children].forEach(b => b.onclick = () => { chord.mode = b.dataset.mode; renderChord(); });
+$("strum").onclick = () => playChord(0.035);
+$("arpeggio").onclick = () => playChord(0.45);
+
+function showTab() {
+  const chords = location.hash === "#accordi";
+  $("chords").hidden = !chords;
+  $("tunerView").hidden = chords;
+  document.querySelector("main").classList.toggle("wide", chords);
+  for (const [id, on] of [["tabChords", chords], ["tabTuner", !chords]]) {
+    if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
+  }
+  if (chords && stream) stopMic();
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", showTab);
+
 drawDial();
 buildStrings();
 setTarget(0);
+renderChord();
+renderGallery();
+showTab();
 </script>
 </body>
 </html>
