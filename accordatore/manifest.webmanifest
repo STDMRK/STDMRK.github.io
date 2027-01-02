@@ -1,7 +1,7 @@
 {
   "name": "Accordatore per chitarra",
   "short_name": "Accordatore",
-  "description": "Accordatore per chitarra che ascolta dal microfono, con dizionario degli accordi, anche senza connessione.",
+  "description": "Accordatore per chitarra che ascolta dal microfono, con dizionario degli accordi ed esercizi sulle scale, anche senza connessione.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

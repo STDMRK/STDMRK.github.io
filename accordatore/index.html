@@ -26,7 +26,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; padding: 20px 16px;
-    display: grid; place-items: start center;
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center;
     background: var(--bg); color: var(--ink);
     font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   }
@@ -87,39 +87,39 @@
   input[type=number] { width: 6em; }
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ok); }
 
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 520px; margin-bottom: 16px; }
-  .tabs a { padding: 10px; border-radius: 10px; text-align: center; font-weight: 600; text-decoration: none;
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 520px; margin-bottom: 16px; }
+  .tabs a { padding: 10px 2px; border-radius: 10px; text-align: center; font-weight: 600; text-decoration: none;
             color: inherit; border: 2px solid var(--line); }
   .tabs a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
 
   h2 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 600; }
   h3 { margin: 18px 0 8px; font-size: 1rem; font-weight: 600; }
   .hint { margin: 0; color: var(--muted); font-size: .95rem; }
-  #chords .panel + .panel { margin-top: 14px; }
+  main > div > .panel + .panel { margin-top: 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .chips button, .roots button, .modes button {
     border: 2px solid transparent; border-radius: 10px; background: var(--bg); font-weight: 600; }
   .chips button { padding: 8px 14px; }
   .roots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
   .roots button { min-width: 0; min-height: 50px; padding: 4px 0; line-height: 1.2; }
-  #chords button[aria-pressed=true] { border-color: var(--ink); }
+  .panel button[aria-pressed=true]:not(.string) { border-color: var(--ink); }
   .kind { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
   .kind select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
                  background: var(--panel); color: var(--ink); font-size: 1rem; }
 
   .detail { display: grid; gap: 24px; }
   .detail > div { min-width: 0; }
-  #chordName { font-size: 2.4rem; font-weight: 600; line-height: 1.1; margin: 0; }
-  #chordLong { margin: 4px 0 8px; font-weight: 600; }
+  .title { font-size: 2.4rem; font-weight: 600; line-height: 1.1; margin: 0; }
+  .subtitle { margin: 4px 0 8px; font-weight: 600; }
   #bigDiagram svg { max-width: 300px; margin: 0 auto; }
   .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 12px 0 8px; }
   .modes button { padding: 8px 4px; }
   #posText { text-align: center; margin: 0 0 12px; }
-  #tones { list-style: none; margin: 12px 0 0; padding: 0; }
-  #tones li { display: grid; grid-template-columns: 3em 4em 1fr; padding: 6px 0; border-top: 1px solid var(--line); }
-  #tones b { font-weight: 600; }
-  #sound { margin-top: 10px; }
-  #tones .root b { color: var(--ok); }
+  .tones { list-style: none; margin: 12px 0 0; padding: 0; }
+  .tones li { display: grid; grid-template-columns: 3em 4em 1fr; padding: 6px 0; border-top: 1px solid var(--line); }
+  .tones b { font-weight: 600; }
+  #sound, #scaleSteps { margin-top: 10px; }
+  .tones .root b { color: var(--ok); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
   .cards button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 8px 6px; border: 2px solid transparent; border-radius: 10px;
                   background: var(--bg); text-align: center; line-height: 1.25; }
@@ -142,7 +142,29 @@
   .t.soft { fill: var(--muted); font-size: 12px; }
   .t.root { fill: var(--ok); font-weight: 600; }
   .leap { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+
+  .neck { overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 6px; }
+  .neck svg { min-width: 900px; }
+  #scaleStructure svg { max-width: 600px; }
+  .modes button:disabled { opacity: .4; cursor: default; }
+  .neck g[data-key] { cursor: pointer; }
+  .neck .out { opacity: .3; }
+  .neck .now { opacity: 1; }
+  .neck .now .dot { fill: var(--off); }
+  .neck .now .t { fill: var(--panel); }
+  .inlay { fill: var(--line); opacity: .6; }
+  #now { min-height: 1.5em; margin: 10px 0; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .trainer { display: grid; gap: 14px; margin-top: 14px; }
+  .trainer .kind { align-content: start; }
+  .trainer input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--ok); }
+  .trainer b { color: var(--ink); }
+  .checks { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+  .checks label { display: flex; align-items: center; gap: 8px; }
+  #run { width: 100%; padding: 14px; border: 0; border-radius: 10px;
+         background: var(--ink); color: var(--panel); font-weight: 600; }
+  #tab { overflow-x: auto; margin: 10px 0 0; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; }
   @media (min-width: 820px) {
+    .trainer { grid-template-columns: 1fr 1fr 1fr; }
     .detail { grid-template-columns: 320px 1fr; gap: 36px; }
     .roots { grid-template-columns: repeat(12, 1fr); }
   }
@@ -154,6 +176,7 @@
   <nav class="tabs">
     <a href="#accordatore" id="tabTuner">Accordatore</a>
     <a href="#accordi" id="tabChords">Accordi</a>
+    <a href="#scale" id="tabScales">Scale</a>
   </nav>
 
   <div class="panel" id="tunerView">
@@ -201,8 +224,8 @@
     <div class="panel" id="chordPanel">
       <div class="detail">
         <div>
-          <p id="chordName"></p>
-          <p id="chordLong"></p>
+          <p id="chordName" class="title"></p>
+          <p id="chordLong" class="subtitle"></p>
           <div id="bigDiagram"></div>
           <div class="modes" id="modes" role="group" aria-label="Cosa mostrare nei pallini">
             <button data-mode="finger">Dita</button>
@@ -219,7 +242,7 @@
           <h2>Come è costruito</h2>
           <p class="hint">Immagina le note su una sola corda: ogni casella è un tasto, cioè un semitono.</p>
           <div id="structure"></div>
-          <ul id="tones"></ul>
+          <ul id="tones" class="tones"></ul>
           <p class="hint" id="sound"></p>
           <details>
             <summary>Come si legge il disegno della mano</summary>
@@ -243,6 +266,64 @@
       <h2 id="allTitle"></h2>
       <p class="hint">Tocca un accordo per vederlo in grande. I disegni valgono per l'accordatura standard.</p>
       <div id="gallery"></div>
+    </div>
+  </div>
+
+  <div id="scales" hidden>
+    <div class="panel">
+      <h2>Inizia da queste</h2>
+      <p class="hint">Poche note, facili da ricordare e utili in quasi ogni genere.</p>
+      <div class="chips" id="scaleStarters"></div>
+
+      <h3>Oppure scegli una nota e una scala</h3>
+      <div class="roots" id="scaleRoots"></div>
+      <label class="kind">Scala <select id="scaleKind"></select></label>
+    </div>
+
+    <div class="panel" id="scalePanel">
+      <p id="scaleName" class="title"></p>
+      <p id="scaleSound" class="hint" style="margin-top:6px"></p>
+
+      <h3>Dove suonarla</h3>
+      <p class="hint">Ogni posizione copre tutte e sei le corde senza spostare la mano. Imparane una alla volta, poi collegale su tutto il manico.</p>
+      <div class="chips" id="areas"></div>
+      <div class="neck" id="neck" tabindex="0" aria-label="Manico della chitarra, scorrevole"></div>
+      <p id="now"></p>
+      <button id="run">Avvia esercizio</button>
+      <div class="modes" id="scaleModes" role="group" aria-label="Cosa mostrare nei pallini">
+        <button data-mode="finger">Dita</button>
+        <button data-mode="note">Note</button>
+        <button data-mode="degree">Gradi</button>
+      </div>
+
+      <h3>Esercizio</h3>
+      <div class="chips" id="exercises"></div>
+      <p class="hint" id="exerciseTip" style="margin-top:10px"></p>
+      <div class="trainer">
+        <label class="kind"><span>Velocità: <b id="bpmText"></b></span>
+          <input id="bpm" type="range" min="40" max="200" step="5" value="60"></label>
+        <label class="kind">Note per ogni battito
+          <select id="perBeat"><option value="1">Una</option><option value="2">Due</option><option value="3">Tre</option><option value="4">Quattro</option></select></label>
+        <div class="checks">
+          <label><input type="checkbox" id="click" checked> Metronomo</label>
+          <label><input type="checkbox" id="guide" checked> Suona le note</label>
+          <label><input type="checkbox" id="loop" checked> Ripeti</label>
+          <label><input type="checkbox" id="faster"> Accelera di 5 a ogni giro</label>
+        </div>
+      </div>
+      <details>
+        <summary>Tablatura dell'esercizio</summary>
+        <p class="hint">Ogni riga è una corda, la più sottile in alto. I numeri sono i tasti, da leggere da sinistra a destra.</p>
+        <pre id="tab"></pre>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h2>Come è costruita</h2>
+      <p class="hint">Le note in fila su una sola corda. I numeri sugli archi dicono quanti tasti salire.</p>
+      <div id="scaleStructure"></div>
+      <p class="hint" id="scaleSteps"></p>
+      <ul id="scaleTones" class="tones"></ul>
     </div>
   </div>
 </main>
@@ -436,7 +517,8 @@ const KINDS = [
 ];
 const ALL_KINDS = KINDS.flatMap(g => g.list);
 const DEGREES = {
-  "1": "Fondamentale", "2": "Seconda", "b3": "Terza minore", "3": "Terza maggiore", "4": "Quarta",
+  "1": "Fondamentale", "b2": "Seconda minore", "2": "Seconda", "#2": "Seconda aumentata",
+  "b4": "Quarta diminuita", "#4": "Quarta aumentata", "b6": "Sesta minore", "8": "Ottava", "b3": "Terza minore", "3": "Terza maggiore", "4": "Quarta",
   "b5": "Quinta diminuita", "5": "Quinta giusta", "#5": "Quinta aumentata", "6": "Sesta",
   "bb7": "Settima diminuita", "b7": "Settima minore", "7": "Settima maggiore",
   "b9": "Nona minore", "9": "Nona", "#9": "Nona aumentata", "11": "Undicesima", "13": "Tredicesima"
@@ -501,6 +583,162 @@ function findBarres(pos) {
     return on.length > 1 ? [{ from: on[0], to: on[on.length - 1], fret: pos.frets[on[0]], finger: f }] : [];
   });
 }
+
+/* ---- Scale ---- */
+const SCALES = [
+  { group: "Per iniziare", list: [
+    ["Pentatonica minore", "1 b3 4 5 b7", "Cinque note, nessuna stonata: la prima scala per gli assoli rock e blues."],
+    ["Pentatonica maggiore", "1 2 3 5 6", "Solare e cantabile, tipica di country e pop."],
+    ["Blues minore", "1 b3 4 b5 5 b7", "Pentatonica minore più la nota blu, da toccare di passaggio."],
+    ["Blues maggiore", "1 2 b3 3 5 6", "Pentatonica maggiore con una nota di passaggio: blues allegro."] ] },
+  { group: "Maggiore e minori", list: [
+    ["Maggiore", "1 2 3 4 5 6 7", "Do re mi fa sol la si: la scala da cui derivano tutte le altre. È detta anche modo ionico."],
+    ["Minore naturale", "1 2 b3 4 5 b6 b7", "Malinconica, usa le stesse note della maggiore tre tasti più su. È detta anche modo eolio."],
+    ["Minore armonica", "1 2 b3 4 5 b6 7", "Minore con la settima alzata: suono classico e drammatico."],
+    ["Minore melodica", "1 2 b3 4 5 6 7", "Minore con sesta e settima alzate, usata nel jazz. Nella musica classica scendendo si torna alla minore naturale."] ] },
+  { group: "Modi della scala maggiore", list: [
+    ["Dorica", "1 2 b3 4 5 6 b7", "Minore ma luminosa, per la sesta maggiore. Funk, jazz, Santana."],
+    ["Frigia", "1 b2 b3 4 5 b6 b7", "Minore e scura: la seconda a un solo tasto ricorda la Spagna."],
+    ["Lidia", "1 2 3 #4 5 6 7", "Maggiore e sognante, grazie alla quarta aumentata."],
+    ["Misolidia", "1 2 3 4 5 6 b7", "Maggiore con settima minore: rock, blues e musica celtica."],
+    ["Locria", "1 b2 b3 4 b5 b6 b7", "Instabile, per la quinta diminuita. Si usa sugli accordi semidiminuiti."] ] },
+  { group: "Modi della minore melodica", list: [
+    ["Dorica ♭2", "1 b2 b3 4 5 6 b7", "Dorica con la seconda abbassata: jazz moderno."],
+    ["Lidia aumentata", "1 2 3 #4 #5 6 7", "Sospesa e luminosa, sugli accordi aumentati con settima maggiore."],
+    ["Lidia dominante", "1 2 3 #4 5 6 b7", "Lidia con settima minore: fusion e colonne sonore."],
+    ["Misolidia ♭6", "1 2 3 4 5 b6 b7", "Metà maggiore e metà minore, dolce e nostalgica."],
+    ["Locria ♯2", "1 2 b3 4 b5 b6 b7", "La scelta più comune del jazz sul semidiminuito."],
+    ["Superlocria (alterata)", "1 b2 b3 b4 b5 b6 b7", "Massima tensione sulle settime alterate."] ] },
+  { group: "Modi della minore armonica", list: [
+    ["Locria ♮6", "1 b2 b3 4 b5 6 b7", "Locria con la sesta alzata: scura ma scorrevole."],
+    ["Ionica aumentata", "1 2 3 4 #5 6 7", "Maggiore con la quinta alzata."],
+    ["Dorica ♯4", "1 2 b3 #4 5 6 b7", "Sapore balcanico e klezmer."],
+    ["Frigia dominante", "1 b2 3 4 5 b6 b7", "Il suono del flamenco."],
+    ["Lidia ♯2", "1 #2 3 #4 5 6 7", "Lidia esotica, con un salto iniziale di tre tasti."],
+    ["Superlocria diminuita", "1 b2 b3 b4 b5 b6 bb7", "Tutta tensione, per gli accordi diminuiti settima."] ] },
+  { group: "Simmetriche", list: [
+    ["Esatonale (toni interi)", "1 2 3 #4 #5 b7", "Solo salti di due tasti: effetto sogno."],
+    ["Diminuita tono-semitono", "1 2 b3 4 b5 b6 bb7 7", "Alterna due tasti e uno. Per gli accordi diminuiti."],
+    ["Diminuita semitono-tono", "1 b2 b3 3 #4 5 6 b7", "Alterna uno e due tasti. Per le settime con nona minore."],
+    ["Aumentata", "1 b3 3 5 #5 7", "Alterna tre tasti e uno: moderna e spigolosa."],
+    ["Cromatica", "1 b2 2 b3 3 4 b5 5 b6 6 b7 7", "Tutte le dodici note. Ottima per sciogliere le dita."] ] },
+  { group: "Bebop", list: [
+    ["Bebop dominante", "1 2 3 4 5 6 b7 7", "Misolidia con una nota in più, per cadere a tempo sulle note dell'accordo."],
+    ["Bebop maggiore", "1 2 3 4 5 #5 6 7", "Maggiore con un passaggio fra quinta e sesta."],
+    ["Bebop minore", "1 2 b3 3 4 5 6 b7", "Dorica con il passaggio fra le due terze."] ] },
+  { group: "Dal mondo", list: [
+    ["Doppia armonica (bizantina)", "1 b2 3 4 5 b6 7", "Due salti di tre tasti: suono mediorientale."],
+    ["Ungherese minore", "1 2 b3 #4 5 b6 7", "Minore tzigana, intensa."],
+    ["Napoletana minore", "1 b2 b3 4 5 b6 7", "Minore armonica con la seconda abbassata."],
+    ["Napoletana maggiore", "1 b2 b3 4 5 6 7", "Minore melodica con la seconda abbassata."],
+    ["Enigmatica", "1 b2 3 #4 #5 #6 7", "Scala insolita, resa celebre da Verdi."],
+    ["Hirajoshi", "1 2 b3 5 b6", "Cinque note giapponesi, raccolta e malinconica."],
+    ["In sen", "1 b2 4 5 b7", "Giapponese e sospesa: manca la terza."],
+    ["Egiziana (pentatonica sospesa)", "1 2 4 5 b7", "Pentatonica senza terza, aperta e neutra."] ] }
+].map(g => ({ group: g.group, list: g.list.map(([name, tones, sound]) => ({ name, tones, sound })) }));
+const ALL_SCALES = SCALES.flatMap(g => g.list);
+DEGREES["#6"] = "Sesta aumentata";
+const LAST_FRET = 22;
+
+/* Tutte le note della scala sul manico: s = corda (0 è la 6ª), f = tasto. */
+function neckNotes(spelled) {
+  const pcs = new Set(spelled.tones.map(t => t.pc)), out = [];
+  for (let s = 0; s < 6; s++) for (let f = 0; f <= LAST_FRET; f++) {
+    if (pcs.has(mod12(STANDARD[s] + f))) out.push({ s, f, midi: STANDARD[s] + f });
+  }
+  return out;
+}
+
+/* Le posizioni: una per ogni nota della scala sulla 6ª corda. La mano copre cinque tasti,
+   da uno sotto a tre sopra l'indice: ogni nota vi compare una volta sola. */
+function scalePositions(spelled) {
+  const all = neckNotes(spelled), low = all.filter(n => n.s === 0).map(n => n.f), out = [];
+  const highest = LAST_FRET - 3, hands = [];
+  for (const start of low.filter(f => f <= highest)) {
+    const last = hands[hands.length - 1]?.start ?? -9;
+    if (start - last < (spelled.tones.length === 12 ? 4 : 1) || (start === 1 && last === 0)) continue;
+    hands.push({ start, index: Math.max(1, start) });
+  }
+  // Ai due estremi servono una posizione con le corde a vuoto e una che arriva all'ultimo tasto.
+  if (hands[0].index > 1) hands.unshift({ start: low[0], index: 1 });
+  if (hands[hands.length - 1].index < highest) hands.push({ start: low.find(f => f >= highest), index: highest });
+  for (const { start, index } of hands) {
+    const notes = [];
+    for (let s = 0; s < 6; s++) {
+      for (const n of all.filter(n => n.s === s && n.f >= index - 1 && n.f <= index + 3)) {
+        if (s === 0 && n.f < start) continue;
+        const previous = notes[notes.length - 1];
+        // Fra Sol e Si una nota può cadere su entrambe: si tiene la corda a vuoto, altrimenti quella già sotto la mano.
+        if (previous && previous.midi === n.midi) { if (n.f) continue; notes.pop(); }
+        notes.push({ ...n });
+      }
+      const row = notes.filter(n => n.s === s && n.f);
+      const stretched = row.length > 1 && row[0].f === index - 1 && row[1].f === index;
+      row.forEach((n, i) => {
+        n.finger = stretched && row.length < 5 ? Math.min(n.f - index + 2, 4 - (row.length - 1 - i)) : Math.max(1, n.f - index + 1);
+      });
+      notes.forEach(n => { if (!n.f) n.finger = 0; });
+    }
+    const frets = notes.map(n => n.f);
+    out.push({ start, from: Math.min(...frets), to: Math.max(...frets), notes });
+  }
+  // Una posizione già contenuta in quella accanto non insegna nulla di nuovo.
+  const within = (a, b) => b && a.notes.every(n => b.notes.some(m => m.s === n.s && m.f === n.f));
+  for (let i = out.length - 1; i >= 0; i--) {
+    if (within(out[i], out[i - 1]) || within(out[i], out[i + 1])) out.splice(i, 1);
+  }
+  return out;
+}
+
+/* Tre note per corda partendo dalla fondamentale sulla 6ª. Vuota se la mano non ci arriva. */
+function threePerString(spelled) {
+  const all = neckNotes(spelled), root = spelled.tones[0].pc;
+  if (spelled.tones.length < 7 || spelled.tones.length > 8) return [];
+  const first = all.find(n => n.s === 0 && n.f > 0 && mod12(n.midi) === root), out = [];
+  let midi = first.midi;
+  for (let s = 0; s < 6; s++) {
+    const row = all.filter(n => n.s === s && n.midi >= midi).slice(0, 3);
+    if (row.length < 3 || row[0].midi !== midi || row[2].f - row[0].f > 5) return [];
+    const near = row[1].f - row[0].f <= row[2].f - row[1].f;
+    out.push(...row.map((n, i) => ({ ...n, finger: n.f ? [1, near ? 2 : 3, 4][i] : 0 })));
+    midi = all.map(n => n.midi).filter(m => m > row[2].midi).sort((a, b) => a - b)[0];
+  }
+  return out;
+}
+
+/* Gli esercizi: ricevono la posizione (o tutte) e danno la sequenza di note da suonare. */
+const upDown = list => [...list, ...list.slice(0, -1).reverse()];
+const rootsIn = (notes, root) => notes.flatMap((n, i) => mod12(n.midi) === root ? [i] : []);
+function groups(notes, root, offsets) {
+  const at = rootsIn(notes, root), list = notes.slice(at[0], at[at.length - 1] + 1), size = Math.max(...offsets);
+  const up = [], down = [];
+  for (let i = 0; i + size < list.length; i++) {
+    up.push(...offsets.map(o => list[i + o]));
+    down.push(...offsets.map(o => list[list.length - 1 - i - o]));
+  }
+  return [...up, ...down];
+}
+const EXERCISES = [
+  { name: "Un'ottava", area: "position", tip: "Dalla fondamentale alla stessa nota più acuta, e ritorno. Il primo da imparare: canta le note mentre le suoni.",
+    make: (pos, root) => { const at = rootsIn(pos.notes, root); return upDown(pos.notes.slice(at[0], at[1] + 1)); } },
+  { name: "Su e giù", area: "position", tip: "Parti dalla fondamentale, sali fino alla nota più acuta, scendi alla più grave e torna a casa. Alterna plettrata in giù e in su.",
+    make: (pos, root) => {
+      const n = pos.notes, r = rootsIn(n, root)[0];
+      return [...n.slice(r), ...n.slice(0, -1).reverse(), ...n.slice(1, r + 1)];
+    } },
+  { name: "A salti", area: "position", tip: "Una nota sì e una no: prima e terza, seconda e quarta… Nelle scale di sette note sono gli intervalli di terza. Prova due note per battito.",
+    make: (pos, root) => groups(pos.notes, root, [0, 2]) },
+  { name: "Gruppi di tre", area: "position", tip: "Tre note di fila, poi riparti dalla seconda. Prova tre note per battito.",
+    make: (pos, root) => groups(pos.notes, root, [0, 1, 2]) },
+  { name: "Gruppi di quattro", area: "position", tip: "Quattro note di fila, poi riparti dalla seconda. Il classico per la velocità: quattro note per battito, ma lentamente.",
+    make: (pos, root) => groups(pos.notes, root, [0, 1, 2, 3]) },
+  { name: "Serpentina", area: "neck", tip: "Sali in una posizione, scendi nella successiva e così via fino in fondo al manico. Collega tutte le posizioni.",
+    make: spelled => scalePositions(spelled).flatMap((p, i) => i % 2 ? [...p.notes].reverse() : p.notes) },
+  { name: "Una corda alla volta", area: "neck", tip: "Ogni corda da cima a fondo e ritorno. Insegna a vedere la scala in orizzontale: sposta la mano senza staccarla.",
+    make: spelled => [0, 1, 2, 3, 4, 5].flatMap(s => upDown(neckNotes(spelled).filter(n => n.s === s))) },
+  { name: "Tre note per corda", area: "neck", tip: "Tre note su ogni corda, salendo in diagonale. Utile per la velocità: la mano destra ripete sempre lo stesso gesto.",
+    make: spelled => upDown(threePerString(spelled)) }
+];
 </script>
 
 <script>
@@ -692,11 +930,11 @@ async function playNotes(midis, gap, level) {
   mutedUntil = performance.now() + 2600 + midis.length * gap * 1000;
 }
 
-function pluck(f, t, level, out) {
+function pluck(f, t, level, out, length = 2.5) {
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.exponentialRampToValueAtTime(level, t + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
   gain.connect(out);
   // Gli armonici rendono udibili le corde basse anche su casse piccole.
   const real = new Float32Array(9), imag = new Float32Array([0, 1, .6, .4, .25, .15, .1, .06, .04]);
@@ -705,7 +943,7 @@ function pluck(f, t, level, out) {
   osc.frequency.value = f;
   osc.connect(gain);
   osc.start(t);
-  osc.stop(t + 2.5);
+  osc.stop(t + length);
 }
 
 $("play").onclick = async () => {
@@ -797,6 +1035,11 @@ function drawStructure(spelled) {
   return `<svg viewBox="0 0 400 114" role="img" aria-label="${spoken}">${s}</svg>`;
 }
 
+function toneList(spelled) {
+  return spelled.tones.map((t, i) =>
+    `<li${i ? "" : ' class="root"'}><b>${degreeLabel(t.id)}</b><b>${t.name}</b><span>${DEGREES[t.id]}${i ? `, a ${t.semis} tast${t.semis > 1 ? "i" : "o"}` : ""}</span></li>`).join("");
+}
+
 function positionLabel(pos) {
   const wide = findBarres(pos).some(b => b.finger === 1 && b.to - b.from > 2);
   const low = Math.min(...pos.frets.filter(f => f));
@@ -834,8 +1077,7 @@ function renderChord() {
     + (missing.length ? ` In questa posizione si ${missing.length > 1 ? "tralasciano" : "tralascia"} ${missing.join(" e ")}: è normale.` : "");
 
   $("structure").innerHTML = drawStructure(spelled);
-  $("tones").innerHTML = spelled.tones.map((t, i) =>
-    `<li${i ? "" : ' class="root"'}><b>${degreeLabel(t.id)}</b><b>${t.name}</b><span>${DEGREES[t.id]}${i ? `, a ${t.semis} tasti` : ""}</span></li>`).join("");
+  $("tones").innerHTML = toneList(spelled);
   $("sound").textContent = kind.sound;
   $("positions").replaceChildren(...positions.map((p, i) =>
     button(`${drawChord(p, spelled)}<span>${positionLabel(p)}</span>`, () => {
@@ -881,15 +1123,212 @@ $("kind").onchange = e => chooseChord(chord.root, ALL_KINDS.find(k => k.id === e
 $("strum").onclick = () => playChord(0.035);
 $("arpeggio").onclick = () => playChord(0.45);
 
-function showTab() {
-  const chords = location.hash === "#accordi";
-  $("chords").hidden = !chords;
-  $("tunerView").hidden = chords;
-  document.querySelector("main").classList.toggle("wide", chords);
-  for (const [id, on] of [["tabChords", chords], ["tabTuner", !chords]]) {
-    if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
+/* ---- Scale ---- */
+const scale = { root: 9, kind: ALL_SCALES[0], area: 0, mode: "finger", exercise: EXERCISES[0] };
+const SCALE_STARTERS = [[9, "Pentatonica minore"], [4, "Blues minore"], [0, "Maggiore"], [9, "Minore naturale"], [7, "Pentatonica maggiore"]];
+let spelledScale, areas, sequence = [], player;
+const keyOf = n => `${n.s}-${n.f}`;
+const scaleTitle = (root, kind) => `${spellChord(root, kind).it} ${kind.name.toLowerCase()}`;
+const fretX = f => f ? 44 + (f - 0.5) * 43 : 22;
+
+/* Il manico intero, con la corda più sottile in alto come nelle tablature. */
+function drawNeck() {
+  const pos = areas[scale.area], mode = !pos && scale.mode === "finger" ? "note" : scale.mode;
+  const Y = s => 20 + (5 - s) * 30, right = 44 + LAST_FRET * 43;
+  const inside = new Map((pos?.notes || []).map(n => [keyOf(n), n]));
+  let s = "";
+  for (const f of [3, 5, 7, 9, 12, 15, 17, 19, 21]) {
+    for (const y of f === 12 ? [65, 125] : [95]) s += `<circle class="inlay" cx="${fretX(f)}" cy="${y}" r="7"/>`;
   }
-  if (chords && stream) stopMic();
+  for (let f = 0; f <= LAST_FRET; f++) {
+    s += `<line class="${f ? "fret" : "nut"}" x1="${44 + f * 43}" x2="${44 + f * 43}" y1="19" y2="171"/>`;
+    if (f) s += `<text class="t soft" x="${fretX(f)}" y="202">${f}</text>`;
+  }
+  for (let i = 0; i < 6; i++) s += `<line class="wire" stroke-width="${3.4 - i * 0.45}" x1="44" x2="${right}" y1="${Y(i)}" y2="${Y(i)}"/>`;
+  for (const n of neckNotes(spelledScale)) {
+    const t = toneAt(spelledScale, n.s, n.f), here = inside.get(keyOf(n));
+    const label = mode === "note" ? t.name : mode === "degree" ? degreeLabel(t.id) : here ? here.finger : "";
+    s += `<g data-key="${keyOf(n)}"${pos && !here ? ' class="out"' : ""}><circle class="dot${t.id === "1" ? " root" : ""}" cx="${fretX(n.f)}" cy="${Y(n.s)}" r="13"/>`
+       + `<text class="t in"${String(label).length > 3 ? ' style="font-size:10px"' : ""} x="${fretX(n.f)}" y="${Y(n.s) + 4.5}">${label}</text></g>`;
+  }
+  $("neck").innerHTML = `<svg viewBox="0 0 1010 210" role="img" aria-label="${scaleTitle(scale.root, scale.kind)}, ${pos ? `posizione dal tasto ${pos.from} al ${pos.to}` : "tutto il manico"}">${s}</svg>`;
+  [...$("scaleModes").children].forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.mode === mode);
+    b.disabled = !pos && b.dataset.mode === "finger";
+  });
+}
+
+function showFret(f, always) {
+  const box = $("neck"), x = 20 + fretX(f) * (box.scrollWidth - 40) / 1010, view = box.clientWidth;
+  if (always || x < box.scrollLeft + 50 || x > box.scrollLeft + view - 50) box.scrollLeft = x - view / 2;
+}
+
+/* Tablatura: dodici note per riga, così sta anche sul telefono. */
+function drawTab(list) {
+  const rows = [];
+  for (let i = 0; i < list.length; i += 12) {
+    rows.push([5, 4, 3, 2, 1, 0].map(s =>
+      "eBGDAE"[5 - s] + "|" + list.slice(i, i + 12).map(n => (n.s === s ? String(n.f) : "").padEnd(3, "-")).join("") + "|").join("\n"));
+  }
+  return rows.join("\n\n");
+}
+
+function renderExercise() {
+  stopExercise();
+  const pos = areas[scale.area], root = spelledScale.tones[0].pc;
+  const options = EXERCISES.filter(e => e.area === (pos ? "position" : "neck") && e.make(pos || spelledScale, root).length);
+  if (!options.includes(scale.exercise)) scale.exercise = options[0];
+  sequence = scale.exercise.make(pos || spelledScale, root);
+  $("exercises").replaceChildren(...options.map(e => button(e.name, () => {
+    scale.exercise = e;
+    renderExercise();
+    $("exercises").children[options.indexOf(e)].focus({ preventScroll: true });
+  }, e === scale.exercise)));
+  $("exerciseTip").textContent = scale.exercise.tip;
+  $("tab").textContent = drawTab(sequence);
+  $("now").textContent = `${sequence.length} note`;
+}
+
+function chooseArea(i) {
+  scale.area = i;
+  [...$("areas").children].forEach((b, n) => b.setAttribute("aria-pressed", n - 1 === i));
+  renderExercise();
+  drawNeck();
+  showFret(i < 0 ? 0 : (areas[i].from + areas[i].to) / 2, true);
+}
+
+function chooseScale(root, kind, scroll) {
+  Object.assign(scale, { root, kind });
+  spelledScale = spellChord(root, kind);
+  areas = scalePositions(spelledScale);
+  [...$("scaleRoots").children].forEach((b, i) => b.setAttribute("aria-pressed", i === root));
+  $("scaleKind").value = kind.name;
+  $("scaleName").textContent = scaleTitle(root, kind);
+  $("scaleSound").textContent = kind.sound;
+  $("areas").replaceChildren(button("Tutto il manico", () => chooseArea(-1), false),
+    ...areas.map((a, i) => button(`Tasti ${a.from}-${a.to}`, () => chooseArea(i), false)));
+
+  const withOctave = { ...spelledScale, tones: [...spelledScale.tones, { ...spelledScale.tones[0], id: "8", semis: 12 }] };
+  $("scaleStructure").innerHTML = drawStructure(withOctave);
+  const steps = withOctave.tones.slice(1).map((t, i) => t.semis - withOctave.tones[i].semis);
+  $("scaleSteps").textContent = `Salendo: ${steps.map(n => ["", "semitono", "tono", "tono e mezzo", "due toni"][n]).join(", ")}. Un semitono è un tasto, un tono sono due.`;
+  $("scaleTones").innerHTML = toneList(spelledScale);
+
+  // Si parte dalla posizione con la fondamentale sulla 6ª corda, la più facile da trovare.
+  const starts = areas.findIndex(a => mod12(STANDARD[0] + a.start) === root);
+  chooseArea(starts >= 0 ? starts : Math.max(0, areas.findIndex(a => a.notes.some(n => n.s === 0 && mod12(n.midi) === root))));
+  if (scroll) $("scalePanel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+/* Esercitatore: programma i suoni poco prima del loro istante, così il tempo resta preciso. */
+function stopExercise() {
+  if (!player) return;
+  clearInterval(player.timer);
+  player.out.disconnect();
+  player = null;
+  mark();
+  $("run").textContent = "Avvia esercizio";
+  $("now").textContent = `${sequence.length} note`;
+}
+
+function mark(n) {
+  $("neck").querySelector(".now")?.classList.remove("now");
+  if (!n) return;
+  $("neck").querySelector(`[data-key="${keyOf(n)}"]`)?.classList.add("now");
+  showFret(n.f);
+}
+
+function tickSound(t, strong, out) {
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.frequency.value = strong ? 1800 : 1200;
+  gain.gain.setValueAtTime(0.25, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  osc.connect(gain).connect(out);
+  osc.start(t);
+  osc.stop(t + 0.05);
+}
+
+async function startExercise() {
+  const me = player = { out: null, timer: 0 };
+  me.out = { disconnect() {} };
+  $("run").textContent = "Ferma esercizio";
+  await audio();
+  if (player !== me) return;
+  tone?.disconnect();
+  me.out = ctx.createGain();
+  me.out.connect(ctx.destination);
+
+  // slot conta le note: quelli negativi sono i quattro battiti di attacco.
+  let per = +$("perBeat").value, slot = -4 * per, round = 1, at = ctx.currentTime + 0.1;
+  const queue = [];
+  me.timer = setInterval(() => {
+    while (at < ctx.currentTime + 0.15) {
+      if (slot >= sequence.length && slot % per === 0) {
+        if (!$("loop").checked) { queue.push({ at, end: true }); at = Infinity; break; }
+        if ($("faster").checked) { $("bpm").value = +$("bpm").value + 5; showBpm(); }
+        slot = 0;
+        round++;
+      }
+      if (slot % per === 0) {
+        // Il numero di note per battito cambia solo sul battito, per non perdere il tempo.
+        const beat = slot / per;
+        if (slot < 0 || $("click").checked) tickSound(at, beat % 4 === 0, me.out);
+        if (slot < 0) queue.push({ at, text: `Preparati: ${beat + 5}` });
+      }
+      const length = 60 / $("bpm").value / per, n = slot < 0 ? null : sequence[slot];
+      if (n) {
+        if ($("guide").checked) pluck(freqOf(n.midi), at, 0.3, me.out, Math.max(0.3, length * 1.3));
+        const t = toneAt(spelledScale, n.s, n.f);
+        const finger = n.finger ? `, dito ${n.finger}` : "";
+        queue.push({ at, n, text: `${t.name}: ${ORDINALS[n.s]} corda, ${n.f ? `tasto ${n.f}${finger}` : "a vuoto"} (${slot + 1} di ${sequence.length}${round > 1 ? `, giro ${round}` : ""})` });
+      }
+      slot++;
+      at += length;
+    }
+    let event;
+    while (queue.length && queue[0].at <= ctx.currentTime) event = queue.shift();
+    if (!event) return;
+    if (event.end) return stopExercise();
+    mark(event.n);
+    $("now").textContent = event.text;
+  }, 25);
+}
+
+const showBpm = () => $("bpmText").textContent = `${$("bpm").value} battiti al minuto`;
+$("bpm").oninput = showBpm;
+$("perBeat").onchange = stopExercise;
+$("run").onclick = () => player ? stopExercise() : startExercise();
+$("neck").onclick = e => {
+  const key = e.target.closest("[data-key]")?.dataset.key;
+  if (!key || player) return;
+  const [s, f] = key.split("-").map(Number);
+  playNotes([STANDARD[s] + f], 0, 0.35);
+};
+[...$("scaleModes").children].forEach(b => b.onclick = () => { scale.mode = b.dataset.mode; drawNeck(); });
+$("scaleStarters").append(...SCALE_STARTERS.map(([root, name]) => {
+  const kind = ALL_SCALES.find(k => k.name === name);
+  return button(scaleTitle(root, kind), () => chooseScale(root, kind, true));
+}));
+$("scaleRoots").append(...ROOTS.map((n, i) => button(n, () => chooseScale(i, scale.kind), false)));
+$("scaleKind").append(...SCALES.map(g => {
+  const group = document.createElement("optgroup");
+  group.label = g.group;
+  group.append(...g.list.map(k => new Option(k.name)));
+  return group;
+}));
+$("scaleKind").onchange = e => chooseScale(scale.root, ALL_SCALES.find(k => k.name === e.target.value));
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopExercise(); });
+
+function showTab() {
+  const open = { "#accordi": "chords", "#scale": "scales" }[location.hash] || "tunerView";
+  for (const [id, tab] of [["tunerView", "tabTuner"], ["chords", "tabChords"], ["scales", "tabScales"]]) {
+    $(id).hidden = id !== open;
+    if (id === open) $(tab).setAttribute("aria-current", "page"); else $(tab).removeAttribute("aria-current");
+  }
+  document.querySelector("main").classList.toggle("wide", open !== "tunerView");
+  if (open !== "tunerView" && stream) stopMic();
+  stopExercise();
+  if (open === "scales") chooseArea(scale.area);
   scrollTo(0, 0);
 }
 addEventListener("hashchange", showTab);
@@ -899,6 +1338,8 @@ buildStrings();
 setTarget(0);
 renderChord();
 renderGallery();
+showBpm();
+chooseScale(scale.root, scale.kind);
 showTab();
 </script>
 </body>
