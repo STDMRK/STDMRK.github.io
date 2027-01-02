@@ -1230,7 +1230,8 @@ const scale = { area: 0, mode: "finger", exercise: EXERCISES[0] };
 const CATALOGS = {
   scales: {
     groups: SCALES, root: 9, kind: ALL_SCALES[0],
-    starters: [[9, "Pentatonica minore"], [4, "Blues minore"], [0, "Maggiore"], [9, "Minore naturale"], [7, "Pentatonica maggiore"]],
+    // Il terzo valore è la posizione da aprire: Do maggiore parte dalle corde a vuoto.
+    starters: [[9, "Pentatonica minore"], [4, "Blues minore"], [0, "Maggiore", 0], [9, "Minore naturale"], [7, "Pentatonica maggiore"]],
     title: (root, kind) => `${spellChord(root, kind).it} ${kind.name.toLowerCase()}`,
     intro: "Inizia da queste", introText: "Poche note, facili da ricordare e utili in quasi ogni genere.",
     choose: "Oppure scegli una nota e una scala", label: "Scala"
@@ -1536,8 +1537,11 @@ function openCatalog(next) {
     $("scaleIntroText").textContent = catalog.introText;
     $("scaleChoose").textContent = catalog.choose;
     $("scaleLabel").textContent = catalog.label;
-    $("scaleStarters").replaceChildren(...catalog.starters.map(([root, name]) =>
-      button(catalog.title(root, kindNamed(name)).replace("Arpeggio di ", ""), () => chooseScale(root, kindNamed(name), true))));
+    $("scaleStarters").replaceChildren(...catalog.starters.map(([root, name, area]) =>
+      button(catalog.title(root, kindNamed(name)).replace("Arpeggio di ", ""), () => {
+        chooseScale(root, kindNamed(name), true);
+        if (area !== undefined) chooseArea(area);
+      })));
     $("scaleKind").replaceChildren(...catalog.groups.map(g => {
       const group = document.createElement("optgroup");
       group.label = g.group;
